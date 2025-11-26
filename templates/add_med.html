@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="title-text mb-3">Add Medication</h3>
+
+<div class="card-custom">
+    <form method="POST">
+
+        <label class="mt-2">Medicine Name</label>
+        <input name="name" class="form-control" required>
+
+        <label class="mt-2">Dose</label>
+        <input name="dose" class="form-control" required>
+
+        <label class="mt-2">Frequency</label>
+        <input name="freq" class="form-control" required>
+
+        <label class="mt-2">Duration (days)</label>
+        <input type="number" name="duration" class="form-control" required>
+
+        <label class="mt-2">Time (HH:MM)</label>
+        <input type="time" name="time" class="form-control" required>
+
+        <label class="mt-2">Meal Timing</label>
+        <select name="meal" class="form-control">
+            <option>Before Breakfast</option>
+            <option>After Breakfast</option>
+            <option>Before Lunch</option>
+            <option>After Lunch</option>
+            <option>Before Dinner</option>
+            <option>After Dinner</option>
+        </select>
+
+        <label class="mt-2">Quantity</label>
+        <input type="number" name="quantity" class="form-control" required>
+
+        <label class="mt-2">Alert Below</label>
+        <input type="number" name="threshold" class="form-control" required>
+
+        <button class="btn btn-primary mt-3">Add Medication</button>
+
+    </form>
+</div>
+
+{% endblock %}

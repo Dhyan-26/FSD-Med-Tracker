@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MediTrack</title>
+
+    <!-- Bootstrap + Fonts -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ---------- Global Styles ---------- */
+        body {
+            background: linear-gradient(180deg, #eef3ff 0%, #ffffff 100%);
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Poppins', sans-serif !important;
+        }
+
+        body * { letter-spacing: -0.2px; }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: -120px;
+            left: -120px;
+            width: 380px;
+            height: 380px;
+            background: radial-gradient(circle, rgba(110,140,255,0.45), transparent 70%);
+            filter: blur(60px);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1150px;
+            padding: 18px;
+        }
+
+        /* ---------- Navbar ---------- */
+        .navbar-custom {
+            background: linear-gradient(90deg, #5169ff, #7aa2ff);
+            padding: 10px 20px;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            margin-top: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-link-pill {
+            padding: 7px 16px;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.18);
+            backdrop-filter: blur(6px);
+            color: white !important;
+            font-weight: 600;
+            margin-right: 10px;
+            font-size: 15px;
+            transition: 0.22s ease;
+            text-decoration: none;
+        }
+
+        .nav-link-pill:hover {
+            background: rgba(255,255,255,0.32);
+            transform: translateY(-2px);
+        }
+
+        /* ---------- Profile Dropdown ---------- */
+        .profile-container {
+            position: relative;
+            display: inline-block;
+            padding-bottom: 6px;
+        }
+
+        .profile-icon {
+            width: 42px;
+            height: 42px;
+            background: rgba(255,255,255,0.28);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            cursor: pointer;
+            color: white;
+            border: 2px solid rgba(255,255,255,0.6);
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(10,20,40,0.12);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-8px);
+            transition: 0.2s ease;
+            min-width: 120px;
+            z-index: 99999;
+        }
+
+        .profile-dropdown a {
+            display:block;
+            text-align:center;
+            text-decoration:none;
+            color:#ff2e2e !important;
+            font-weight:700;
+            padding:6px 0;
+            border-radius:6px;
+        }
+
+        .profile-dropdown a:hover {
+            background:#ff2e2e;
+            color:white !important;
+        }
+
+        .profile-container:hover .profile-dropdown {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        /* ---------- Floating Buttons ---------- */
+
+        /* Medical Store Button */
+        .floating-medstore {
+            position: fixed;
+            bottom: 115px;
+            right: 30px;
+            background: #4A6CF7 !important;
+            color: white !important;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            font-size: 38px;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(74,108,247,0.35);
+            cursor: pointer;
+            transition: 0.2s ease;
+            z-index: 9999;
+        }
+
+        .floating-medstore:hover {
+            transform: scale(1.12);
+            box-shadow: 0 16px 32px rgba(74,108,247,0.5);
+        }
+
+        /* SOS Button */
+        .floating-sos {
+            position: fixed;
+            bottom: 26px;
+            right: 26px;
+            background: #ff2e2e !important;
+            color: white !important;
+            border-radius: 50%;
+            width: 64px;
+            height: 64px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 800;
+            box-shadow: 0 12px 28px rgba(255, 40, 40, 0.22);
+            transition: 0.14s ease;
+            z-index: 10000;
+            text-decoration:none !important;
+            animation: pulseSOS 2.2s infinite;
+        }
+
+        .floating-sos:hover { transform: scale(1.08); }
+
+        @keyframes pulseSOS {
+            0% { box-shadow: 0 0 0 0 rgba(255,0,0,0.25); }
+            70% { box-shadow: 0 0 24px 12px rgba(255,0,0,0); }
+            100% { box-shadow: 0 0 0 0 rgba(255,0,0,0); }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- NAVBAR -->
+    <div class="navbar-custom">
+        <div>
+            {% if current_user.is_authenticated %}
+                <a href="/dashboard" class="nav-link-pill">Home</a>
+                <a href="/add-med" class="nav-link-pill">Add Med</a>
+                <a href="/vitals" class="nav-link-pill">Vitals</a>
+            {% else %}
+                <a href="/login" class="nav-link-pill">Login</a>
+                <a href="/register" class="nav-link-pill">Register</a>
+            {% endif %}
+        </div>
+
+        {% if current_user.is_authenticated %}
+        <div class="profile-container">
+            <div class="profile-icon">👤</div>
+            <div class="profile-dropdown">
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div style="height:20px"></div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mt-3">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- PAGE CONTENT -->
+    {% block content %}{% endblock %}
+
+</div>
+
+
+<!-- FLOATING MEDICAL STORE BUTTON -->
+{% if current_user.is_authenticated %}
+    <a onclick="openNearbyInNewTab()" class="floating-medstore">+</a>
+{% endif %}
+
+<!-- FLOATING SOS BUTTON -->
+{% if current_user.is_authenticated %}
+<a href="/sos" class="floating-sos"
+   onclick="return confirm('Are you sure you want to send an SOS alert?')">
+    SOS
+</a>
+{% endif %}
+
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

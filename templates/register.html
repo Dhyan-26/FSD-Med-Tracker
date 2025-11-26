@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="auth-wrapper">
+    <div class="auth-title">Create Account</div>
+    <div class="auth-sub">Join MediTrack to manage your medications</div>
+
+    <form method="POST" onsubmit="return checkPass()">
+        
+        <label>Email</label>
+        <input type="email" name="email" class="form-control mb-3" required>
+
+        <label>Password</label>
+        <input type="password" id="password" name="password" class="form-control mb-3" required>
+
+        <label>Re-enter Password</label>
+        <input type="password" id="confirm" name="confirm" class="form-control mb-3" required>
+
+
+        <button class="auth-btn">Register</button>
+    </form>
+
+    <div class="auth-link">
+        Already have an account? <a href="/login">Login</a>
+    </div>
+</div>
+
+<script>
+function checkPass() {
+    const p = document.getElementById("password").value;
+    const c = document.getElementById("confirm").value;
+
+    if (p !== c) {
+        alert("Passwords do not match!");
+        return false;
+    }
+    return true;
+}
+</script>
+
+{% endblock %}

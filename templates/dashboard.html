@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- DASHBOARD TITLE -->
+<h3 class="section-title">Dashboard</h3>
+
+<!-- SUMMARY CARDS -->
+<div class="row mb-4">
+
+    <div class="col-md-4">
+        <div class="card-premium text-center">
+            <h5 class="text-primary">Total Medications</h5>
+            <h1 class="fw-bold">{{ meds|length }}</h1>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card-premium text-center">
+            <h5 class="text-success">Doses Taken Today</h5>
+            <h1 class="fw-bold">{{ taken_today }}</h1>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card-premium text-center">
+            <h5 class="text-danger">Running Low</h5>
+            <h1 class="fw-bold">{{ low_count }}</h1>
+        </div>
+    </div>
+
+</div>
+
+<!-- MEDICATION LIST -->
+<h4 class="section-subtitle">Your Medications</h4>
+
+<div class="card-premium p-3 mb-4">
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Dose</th>
+                <th>Time</th>
+                <th>Qty</th>
+                <th>Meal</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for m in meds %}
+            <tr>
+                <td>{{ m[2] }}</td>
+                <td>{{ m[3] }}</td>
+                <td>{{ m[6] }}</td>
+
+                <td>
+                    {% if m[8] <= m[9] %}
+                        <span class="badge bg-danger">{{ m[8] }}</span>
+                    {% else %}
+                        <span class="badge bg-primary">{{ m[8] }}</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ m[7] }}</td>
+
+                <td>
+
+                    <!-- TAKE -->
+                    <a href="/take/{{ m[0] }}" class="btn btn-success btn-sm">
+                        Take
+                    </a>
+
+                    <!-- REFILL BUTTON OPENS MODAL -->
+                    <button class="btn btn-warning btn-sm"
+                            data-mid="{{ m[0] }}"
+                            onclick="openRefillModal(this.dataset.mid)">
+                        Refill
+                    </button>
+
+                    <!-- DELETE -->
+                    <a href="/delete/{{ m[0] }}"
+                       onclick="return confirm('Delete medication?')"
+                       class="btn btn-danger btn-sm">
+                        Delete
+                    </a>
+
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+
+
+<!-- VITALS SUMMARY -->
+<h4 class="section-subtitle">Vitals Summary</h4>
+
+<div class="row mb-4">
+
+    <!-- HEART RATE -->
+    <div class="col-md-3 col-6">
+        <div class="vitals-card">
+            <div class="vitals-title">Heart Rate</div>
+            <div class="vitals-value text-danger">{{ heart_rate }}</div>
+            <div class="vitals-unit">bpm</div>
+        </div>
+    </div>
+
+    <!-- BP -->
+    <div class="col-md-3 col-6">
+        <div class="vitals-card">
+            <div class="vitals-title">Blood Pressure</div>
+            <div class="vitals-value text-primary">{{ bp }}</div>
+            <div class="vitals-unit">mmHg</div>
+        </div>
+    </div>
+
+    <!-- TEMPERATURE -->
+    <div class="col-md-3 col-6">
+        <div class="vitals-card">
+            <div class="vitals-title">Temperature</div>
+            <div class="vitals-value text-warning">{{ temp }}</div>
+            <div class="vitals-unit">°C</div>
+        </div>
+    </div>
+
+    <!-- SUGAR -->
+    <div class="col-md-3 col-6">
+        <div class="vitals-card">
+            <div class="vitals-title">Sugar</div>
+            <div class="vitals-value text-success">{{ sugar }}</div>
+            <div class="vitals-unit">mg/dL</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="vitals-updated mb-4">
+    Last updated: {{ last_updated }}
+</div>
+
+
+
+<!-- CHART -->
+<div class="chart-wrapper mb-5">
+    <canvas id="statsChart" style="max-width:280px; margin:0 auto;"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const chartData = {
+    taken: Number("{{ taken_today }}"),
+    low: Number("{{ low_count }}"),
+    total: Number("{{ meds|length }}")
+};
+
+const ctx = document.getElementById("statsChart").getContext("2d");
+
+new Chart(ctx, {
+    type: "doughnut",
+    data: {
+        labels: ["Taken Today", "Running Low", "Total Meds"],
+        datasets: [{
+            data: [chartData.taken, chartData.low, chartData.total],
+            backgroundColor: ["#7ED957", "#FF4C4C", "#007BFF"],
+            hoverOffset: 10,
+            borderWidth: 2,
+            borderColor: "#fff"
+        }]
+    },
+    options: {
+        plugins: {
+            legend: { position: "bottom" }
+        },
+        cutout: "65%"
+    }
+});
+</script>
+
+
+
+<!-- REFILL MODAL -->
+<div class="modal fade" id="refillModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px;">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Refill Medication</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="POST" action="/refill">
+                <div class="modal-body">
+                    <input type="hidden" name="med_id" id="refillMedId">
+                    <label>Enter quantity to add:</label>
+                    <input type="number" name="qty" class="form-control mt-2" min="1" required>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Confirm
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function openRefillModal(id) {
+    document.getElementById("refillMedId").value = id;
+    let modal = new bootstrap.Modal(document.getElementById("refillModal"));
+    modal.show();
+}
+</script>
+
+
+
+<!-- NEARBY MEDICAL STORES -->
+<script>
+function openNearbyInNewTab() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+            let lat = pos.coords.latitude;
+            let lon = pos.coords.longitude;
+
+            let url = `https://www.google.com/maps?q=medical+store+near+${lat},${lon}`;
+            window.open(url, "_blank");
+        }, () => {
+            alert("Enable location to find nearby medical stores.");
+        });
+    } else {
+        alert("Location not supported.");
+    }
+}
+</script>
+
+{% endblock %}

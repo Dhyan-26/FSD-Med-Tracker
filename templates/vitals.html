@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="section-title">Update Vitals</h3>
+
+<div class="card-premium p-4">
+<form method="POST">
+
+    <label>Heart Rate (bpm)</label>
+    <input type="number" name="heart" class="form-control mb-3" required>
+
+    <label>Blood Pressure (120/80)</label>
+    <input type="text" name="bp" class="form-control mb-3" required>
+
+    <label>Temperature (°C)</label>
+    <input type="number" step="0.1" name="temp" class="form-control mb-3" required>
+
+    <label>Sugar (mg/dL)</label>
+    <input type="number" name="sugar" class="form-control mb-3" required>
+
+    <button class="btn btn-primary mt-2">Save Vitals</button>
+
+</form>
+</div>
+
+{% endblock %}
