@@ -4,3 +4,4 @@ Flask-APScheduler
 requests
 twilio
 werkzeug
+gunicorn
